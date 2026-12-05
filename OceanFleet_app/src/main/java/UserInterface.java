@@ -1,22 +1,23 @@
 /*
- * UC5: Integrate User Interaction
+ * UC6: Refactor Using OOPS Principles
  *
  * Problem Statement:
- * Create a console-based application to accept vessel
- * details, store vessel records, retrieve a vessel by ID,
- * and display vessels having the highest average speed.
+ * Refactor the OceanFleet application using encapsulation,
+ * abstraction, modularity, reusability and the Single
+ * Responsibility Principle.
  *
  * Sample Input:
  * 3
  * V001:Sea King:25.5:Cargo
  * V002:Ocean Star:18.0:Tanker
- * V003:Wave Rider:22.3:Cruise
- * V001
+ * V003:Wave Rider:25.5:Cruise
+ * V004
  *
  * Sample Output:
- * V001 | Sea King | Cargo | 25.5 knots
+ * Vessel Id V004 not found
  * High performance vessels are
  * V001 | Sea King | Cargo | 25.5 knots
+ * V003 | Wave Rider | Cruise | 25.5 knots
  */
 
 import java.util.Scanner;
@@ -26,71 +27,92 @@ public class UserInterface {
 
     public static void main(String[] args) {
 
-        Scanner sc = new Scanner(System.in);
-        VesselUtil util = new VesselUtil();
+        try (Scanner sc = new Scanner(System.in)) {
 
-        // Read the number of vessels
-        System.out.println("Enter the number of vessels to be added");
+            VesselUtil util = new VesselUtil();
+
+            // Store vessel records
+            readVesselRecords(sc, util);
+
+            // Search for a vessel
+            searchVessel(sc, util);
+
+            // Display high-performance vessels
+            displayHighPerformanceVessels(util);
+        }
+    }
+
+    // Read vessel records from the user
+    private static void readVesselRecords(
+            Scanner sc, VesselUtil util) {
+
+        System.out.println(
+                "Enter the number of vessels to be added");
+
         int n = Integer.parseInt(sc.nextLine());
 
         System.out.println("Enter vessel details");
 
-        // Read and store vessel records
         for (int i = 0; i < n; i++) {
 
-            String input = sc.nextLine();
-
-            // Split the input using colon delimiter
-            String[] details = input.split(":");
-
-            String vesselId = details[0];
-            String vesselName = details[1];
-            double averageSpeed = Double.parseDouble(details[2]);
-            String vesselType = details[3];
-
-            // Create and store the Vessel object
-            Vessel vessel = new Vessel(
-                    vesselId, vesselName,
-                    averageSpeed, vesselType);
+            Vessel vessel = parseVessel(sc.nextLine());
 
             util.addVesselPerformance(vessel);
         }
+    }
 
-        // Retrieve vessel using its ID
-        System.out.println("Enter the Vessel Id to check speed");
-        String searchId = sc.nextLine();
+    // Convert colon-separated input into a Vessel object
+    private static Vessel parseVessel(String input) {
 
-        Vessel result = util.getVesselById(searchId);
+        String[] details = input.split(":");
 
-        // Display the search result
-        if (result != null) {
+        return new Vessel(
+                details[0],
+                details[1],
+                Double.parseDouble(details[2]),
+                details[3]);
+    }
 
+    // Search and display a vessel using its ID
+    private static void searchVessel(
+            Scanner sc, VesselUtil util) {
+
+        System.out.println(
+                "Enter the Vessel Id to check speed");
+
+        String vesselId = sc.nextLine();
+
+        Vessel vessel = util.getVesselById(vesselId);
+
+        if (vessel == null) {
             System.out.println(
-                    result.getVesselId() + " | " +
-                    result.getVesselName() + " | " +
-                    result.getVesselType() + " | " +
-                    result.getAverageSpeed() + " knots");
-
+                    "Vessel Id " + vesselId + " not found");
         } else {
-            System.out.println("Vessel Id " + searchId + " not found");
+            displayVessel(vessel);
         }
+    }
 
-        // Retrieve all high-performance vessels
-        List<Vessel> highPerformanceVessels =
+    // Retrieve and display all high-performance vessels
+    private static void displayHighPerformanceVessels(
+            VesselUtil util) {
+
+        List<Vessel> vessels =
                 util.getHighPerformanceVessels();
 
         System.out.println("High performance vessels are");
 
-        // Display vessels having the highest speed
-        for (Vessel vessel : highPerformanceVessels) {
-
-            System.out.println(
-                    vessel.getVesselId() + " | " +
-                    vessel.getVesselName() + " | " +
-                    vessel.getVesselType() + " | " +
-                    vessel.getAverageSpeed() + " knots");
+        for (Vessel vessel : vessels) {
+            displayVessel(vessel);
         }
+    }
 
-        sc.close();
+    // Reusable method to display vessel details
+    private static void displayVessel(Vessel vessel) {
+
+        System.out.println(
+                vessel.getVesselId() + " | " +
+                vessel.getVesselName() + " | " +
+                vessel.getVesselType() + " | " +
+                vessel.getAverageSpeed() + " knots");
     }
 }
