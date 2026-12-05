@@ -1,29 +1,22 @@
 /*
  * UC2: Store Vessel Records Using List
  * UC3: Retrieve Vessel by Vessel ID
+ * UC4: Identify High-Performance Vessels
  *
  * Problem Statement:
- * Store vessel objects in a List and retrieve
- * a particular vessel using its unique ID.
- * Return null if the vessel is not found.
- * Vessel ID comparison is case-sensitive.
+ * Store vessel objects in a List, retrieve vessels
+ * using their IDs, and identify all vessels having
+ * the highest average speed.
  *
  * Sample Vessel Records:
  * V001:Sea King:25.5:Cargo
  * V002:Ocean Star:18.0:Tanker
- * V003:Wave Rider:22.3:Cruise
+ * V003:Wave Rider:25.5:Cruise
  *
- * Sample Input:
- * V002
- *
- * Expected Output in the console application:
- * V002 | Ocean Star | Tanker | 18.0 knots
- *
- * Sample Input:
- * V004
- *
- * Expected Output in the console application:
- * Vessel Id V004 not found
+ * Expected Output:
+ * High performance vessels are
+ * V001 | Sea King | Cargo | 25.5 knots
+ * V003 | Wave Rider | Cruise | 25.5 knots
  */
 
 import java.util.ArrayList;
@@ -34,12 +27,10 @@ public class VesselUtil {
     // Store vessel objects dynamically
     private List<Vessel> vesselList = new ArrayList<>();
 
-    // Getter for vesselList
     public List<Vessel> getVesselList() {
         return vesselList;
     }
 
-    // Setter for vesselList
     public void setVesselList(List<Vessel> vesselList) {
         this.vesselList = vesselList;
     }
@@ -52,16 +43,42 @@ public class VesselUtil {
     // UC3: Retrieve vessel using linear search
     public Vessel getVesselById(String vesselId) {
 
-        // Traverse all vessel objects
         for (Vessel vessel : vesselList) {
-
-            // Compare vessel IDs
             if (vessel.getVesselId().equals(vesselId)) {
                 return vessel;
             }
         }
 
-        // Return null if no matching vessel exists
         return null;
+    }
+
+    // UC4: Identify all high-performance vessels
+    public List<Vessel> getHighPerformanceVessels() {
+
+        List<Vessel> highPerformanceVessels =
+                new ArrayList<>();
+
+        // Return an empty list if no vessels exist
+        if (vesselList.isEmpty()) {
+            return highPerformanceVessels;
+        }
+
+        double maxSpeed = vesselList.get(0).getAverageSpeed();
+
+        // Find the maximum average speed
+        for (Vessel vessel : vesselList) {
+            if (vessel.getAverageSpeed() > maxSpeed) {
+                maxSpeed = vessel.getAverageSpeed();
+            }
+        }
+
+        // Collect all vessels having maximum speed
+        for (Vessel vessel : vesselList) {
+            if (vessel.getAverageSpeed() == maxSpeed) {
+                highPerformanceVessels.add(vessel);
+            }
+        }
+
+        return highPerformanceVessels;
     }
 }
